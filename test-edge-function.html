@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test Edge Function send-email</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 20px;
+      background: #f3f4f6;
+      border-radius: 5px;
+      white-space: pre-wrap;
+      font-family: monospace;
+    }
+    .success {
+      background: #d1fae5 !important;
+      color: #065f46;
+    }
+    .error {
+      background: #fee2e2 !important;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test de l'Edge Function send-email</h1>
+
+  <p>Ce test vérifie si l'edge function <code>send-email</code> est déployée et accessible.</p>
+
+  <div>
+    <label>Supabase URL:</label><br>
+    <input type="text" id="supabaseUrl" placeholder="https://xxxxx.supabase.co" style="width: 100%; padding: 8px; margin: 10px 0;">
+  </div>
+
+  <div>
+    <label>Supabase Anon Key:</label><br>
+    <input type="text" id="anonKey" placeholder="eyJhbGc..." style="width: 100%; padding: 8px; margin: 10px 0;">
+  </div>
+
+  <div>
+    <label>Company ID:</label><br>
+    <input type="text" id="companyId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" style="width: 100%; padding: 8px; margin: 10px 0;">
+  </div>
+
+  <button onclick="testPing()">1. Ping l'Edge Function (OPTIONS)</button>
+  <button onclick="testHealth()">2. Test de santé (GET)</button>
+
+  <div id="result"></div>
+
+  <script>
+    const resultDiv = document.getElementById('result');
+
+    function log(message, type = 'info') {
+      const timestamp = new Date().toLocaleTimeString();
+      resultDiv.textContent += `[${timestamp}] ${message}\n`;
+
+      if (type === 'success') {
+        resultDiv.className = 'success';
+      } else if (type === 'error') {
+        resultDiv.className = 'error';
+      } else {
+        resultDiv.className = '';
+      }
+
+      resultDiv.scrollTop = resultDiv.scrollHeight;
+    }
+
+    async function testPing() {
+      const url = document.getElementById('supabaseUrl').value.trim();
+      if (!url) {
+        alert('Veuillez renseigner votre Supabase URL');
+        return;
+      }
+
+      resultDiv.textContent = '';
+      log('🔍 Test PING (OPTIONS)...');
+      log(`📍 URL: ${url}/functions/v1/send-email`);
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        const response = await fetch(`${url}/functions/v1/send-email`, {
+          method: 'OPTIONS',
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        log(`✅ Status: ${response.status}`);
+        log(`✅ Headers: ${JSON.stringify(Object.fromEntries(response.headers))}`);
+
+        if (response.status === 200 || response.status === 204) {
+          log('✅ L\'edge function répond aux requêtes OPTIONS !', 'success');
+          log('👉 L\'edge function est DÉPLOYÉE et accessible');
+        } else {
+          log(`⚠️ Status inattendu: ${response.status}`, 'error');
+        }
+
+      } catch (error) {
+        log(`❌ ERREUR: ${error.message}`, 'error');
+
+        if (error.name === 'AbortError') {
+          log('⏱️ TIMEOUT après 10 secondes', 'error');
+          log('❌ L\'edge function ne répond PAS', 'error');
+          log('💡 Solution: Déployez l\'edge function avec:', 'error');
+          log('   npx supabase functions deploy send-email', 'error');
+        } else {
+          log('❌ L\'edge function n\'est probablement PAS déployée', 'error');
+        }
+      }
+    }
+
+    async function testHealth() {
+      const url = document.getElementById('supabaseUrl').value.trim();
+      const anonKey = document.getElementById('anonKey').value.trim();
+      const companyId = document.getElementById('companyId').value.trim();
+
+      if (!url || !anonKey || !companyId) {
+        alert('Veuillez renseigner tous les champs');
+        return;
+      }
+
+      resultDiv.textContent = '';
+      log('🔍 Test complet avec données réelles...');
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+        const testPayload = {
+          companyId: companyId,
+          to: 'test@example.com',
+          subject: 'Test Edge Function',
+          content: 'Ceci est un test'
+        };
+
+        log('📤 Envoi du test...');
+
+        const response = await fetch(`${url}/functions/v1/send-email`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${anonKey}`
+          },
+          body: JSON.stringify(testPayload),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        log(`✅ Réponse reçue - Status: ${response.status}`);
+
+        const text = await response.text();
+        log(`📦 Body: ${text}`);
+
+        if (response.ok) {
+          log('✅ L\'edge function fonctionne !', 'success');
+        } else {
+          log('⚠️ L\'edge function répond mais avec une erreur', 'error');
+          log('💡 C\'est normal si vous n\'avez pas de config email valide');
+        }
+
+      } catch (error) {
+        log(`❌ ERREUR: ${error.message}`, 'error');
+
+        if (error.name === 'AbortError') {
+          log('⏱️ TIMEOUT après 15 secondes', 'error');
+          log('❌ Problème de configuration email ou edge function trop lente', 'error');
+        }
+      }
+    }
+
+    // Auto-remplir depuis le localStorage si disponible
+    window.onload = () => {
+      const url = localStorage.getItem('supabaseUrl');
+      const key = localStorage.getItem('anonKey');
+      const companyId = localStorage.getItem('companyId');
+
+      if (url) document.getElementById('supabaseUrl').value = url;
+      if (key) document.getElementById('anonKey').value = key;
+      if (companyId) document.getElementById('companyId').value = companyId;
+
+      // Sauvegarder automatiquement
+      ['supabaseUrl', 'anonKey', 'companyId'].forEach(id => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          localStorage.setItem(id, e.target.value);
+        });
+      });
+    };
+  </script>
+</body>
+</html>

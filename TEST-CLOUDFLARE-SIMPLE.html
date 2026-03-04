@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Cloudflare - Lengo360</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .success {
+            color: #22c55e;
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #64748b;
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .info {
+            background: #f8fafc;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        .info strong {
+            color: #1e293b;
+        }
+        .button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 30px;
+            transition: all 0.3s;
+        }
+        .button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .timestamp {
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success">✅</div>
+        <h1>Test Cloudflare Réussi !</h1>
+
+        <p>Si vous voyez cette page, <strong>Cloudflare ne vous bloque PAS</strong> sur ce fichier HTML simple.</p>
+
+        <div class="info">
+            <strong>Ce que cela signifie :</strong><br>
+            Le blocage vient probablement de JavaScript ou des requêtes externes dans votre application React.
+        </div>
+
+        <p><strong>Prochaines étapes :</strong></p>
+        <p>1. Activez le mode debug avec <code>./enable-debug-mode.sh</code></p>
+        <p>2. Rebuilder et redéployez votre application</p>
+        <p>3. Testez à nouveau</p>
+
+        <a href="/" class="button">Retour au site principal</a>
+
+        <div class="timestamp" id="timestamp"></div>
+    </div>
+
+    <script>
+        // Afficher l'heure de chargement
+        document.getElementById('timestamp').textContent =
+            'Chargé le : ' + new Date().toLocaleString('fr-FR');
+    </script>
+</body>
+</html>

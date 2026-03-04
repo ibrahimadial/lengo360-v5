@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Inscription - test1@lengo360.com</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .danger {
+            background: #f44336;
+        }
+        .danger:hover {
+            background: #da190b;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test Inscription Complet</h1>
+        <p><strong>Email de test :</strong> test1@lengo360.com</p>
+
+        <div class="warning">
+            ⚠️ <strong>Important :</strong> Ce test va tenter de créer un compte complet. Assurez-vous d'avoir les variables d'environnement correctes dans votre fichier .env
+        </div>
+
+        <!-- Étape 1 : Vérification -->
+        <div class="test-section">
+            <h3>Étape 1 : Vérification de l'email</h3>
+            <button onclick="testCheckEmail()">Vérifier l'email</button>
+            <div id="check-result"></div>
+        </div>
+
+        <!-- Étape 2 : Nettoyage -->
+        <div class="test-section">
+            <h3>Étape 2 : Nettoyage forcé (si nécessaire)</h3>
+            <button onclick="forceCleanup()" class="danger">Forcer le nettoyage</button>
+            <div id="cleanup-result"></div>
+        </div>
+
+        <!-- Étape 3 : Création du compte -->
+        <div class="test-section">
+            <h3>Étape 3 : Création du compte complet</h3>
+            <button onclick="createAccount()">Créer le compte</button>
+            <div id="create-result"></div>
+        </div>
+
+        <!-- Étape 4 : Test de connexion -->
+        <div class="test-section">
+            <h3>Étape 4 : Test de connexion</h3>
+            <button onclick="testLogin()">Tester la connexion</button>
+            <div id="login-result"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration depuis .env
+        const SUPABASE_URL = 'https://wcvfakmusvdumgerdtcl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjdmZha211c3ZkdW1nZXJkdGNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzAwNDc1MDAsImV4cCI6MjA0NTYyMzUwMH0.3N1pnm2FUE0NdLf7k43a_1gWNlLqcn6rJD5BDnYDcqk';
+
+        const TEST_EMAIL = 'test1@lengo360.com';
+        const TEST_PASSWORD = 'Test@123456789';
+        const TEST_DATA = {
+            companyName: 'Test Company',
+            businessType: 'both',
+            country: 'Guinée',
+            firstName: 'Test',
+            lastName: 'User',
+            phone: '+224621234567',
+            civilite: 'M.',
+            businessSector: 'Commerce et Distribution',
+            address: 'Conakry, Guinée'
+        };
+
+        async function testCheckEmail() {
+            const resultDiv = document.getElementById('check-result');
+            resultDiv.innerHTML = '<div class="result info">Vérification en cours...<span class="loading"></span></div>';
+
+            try {
+                const { createClient } = window.supabase;
+                const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                const { data, error } = await supabase.rpc('check_and_cleanup_before_registration', {
+                    p_email: TEST_EMAIL.toLowerCase()
+                });
+
+                if (error) throw error;
+
+                resultDiv.innerHTML = `<div class="result ${data.success ? 'success' : 'error'}">
+                    <strong>Résultat :</strong>
+                    ${JSON.stringify(data, null, 2)}
+                </div>`;
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result error">
+                    <strong>Erreur :</strong>
+                    ${err.message}
+
+                    <strong>Stack :</strong>
+                    ${err.stack || 'N/A'}
+                </div>`;
+            }
+        }
+
+        async function forceCleanup() {
+            const resultDiv = document.getElementById('cleanup-result');
+            resultDiv.innerHTML = '<div class="result info">Nettoyage en cours...<span class="loading"></span></div>';
+
+            try {
+                const { createClient } = window.supabase;
+                const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                // Nettoyer email_verifications
+                const { error: cleanError1 } = await supabase
+                    .from('email_verifications')
+                    .delete()
+                    .eq('email', TEST_EMAIL.toLowerCase());
+
+                // Appeler la fonction de nettoyage
+                const { data, error } = await supabase.rpc('cleanup_incomplete_registration', {
+                    p_email: TEST_EMAIL.toLowerCase()
+                });
+
+                if (error) throw error;
+
+                resultDiv.innerHTML = `<div class="result success">
+                    <strong>Nettoyage effectué :</strong>
+                    Résultat : ${data}
+
+                    ✅ L'email est maintenant disponible pour inscription
+                </div>`;
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result error">
+                    <strong>Erreur :</strong>
+                    ${err.message}
+                </div>`;
+            }
+        }
+
+        async function createAccount() {
+            const resultDiv = document.getElementById('create-result');
+            resultDiv.innerHTML = '<div class="result info">Création du compte en cours...<span class="loading"></span></div>';
+
+            try {
+                // Étape 1 : Créer l'utilisateur via edge function
+                resultDiv.innerHTML += '<div class="result info">📝 Appel à register-user...</div>';
+
+                const registerResponse = await fetch(`${SUPABASE_URL}/functions/v1/register-user`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify({
+                        email: TEST_EMAIL,
+                        password: TEST_PASSWORD,
+                        phone: TEST_DATA.phone
+                    })
+                });
+
+                const registerResult = await registerResponse.json();
+
+                if (!registerResponse.ok) {
+                    throw new Error(`Erreur register-user: ${registerResult.error || registerResponse.statusText}`);
+                }
+
+                const userId = registerResult.user.id;
+                resultDiv.innerHTML += `<div class="result success">✅ Utilisateur créé : ${userId}</div>`;
+
+                // Étape 2 : Créer l'entreprise
+                resultDiv.innerHTML += '<div class="result info">🏢 Création de l\'entreprise...</div>';
+
+                const { createClient } = window.supabase;
+                const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                const { data: companyResult, error: companyError } = await supabase.rpc('create_company_for_user', {
+                    p_user_id: userId,
+                    p_company_name: TEST_DATA.companyName,
+                    p_business_type: TEST_DATA.businessType,
+                    p_country: TEST_DATA.country,
+                    p_address: TEST_DATA.address,
+                    p_phone: TEST_DATA.phone,
+                    p_business_sector: TEST_DATA.businessSector,
+                    p_civilite: TEST_DATA.civilite,
+                    p_first_name: TEST_DATA.firstName,
+                    p_last_name: TEST_DATA.lastName
+                });
+
+                if (companyError) {
+                    throw new Error(`Erreur création entreprise: ${companyError.message}`);
+                }
+
+                if (!companyResult.success) {
+                    throw new Error(`Erreur création entreprise: ${companyResult.error}`);
+                }
+
+                resultDiv.innerHTML += `<div class="result success">
+                    ✅ Compte créé avec succès !
+
+                    <strong>User ID :</strong> ${userId}
+                    <strong>Company ID :</strong> ${companyResult.company_id}
+                    <strong>Pays :</strong> ${companyResult.country}
+                    <strong>Devise :</strong> ${companyResult.currency}
+
+                    🎉 Vous pouvez maintenant vous connecter avec :
+                    Email : ${TEST_EMAIL}
+                    Mot de passe : ${TEST_PASSWORD}
+                </div>`;
+
+            } catch (err) {
+                resultDiv.innerHTML += `<div class="result error">
+                    <strong>❌ Erreur :</strong>
+                    ${err.message}
+
+                    <strong>Stack :</strong>
+                    ${err.stack || 'N/A'}
+                </div>`;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.innerHTML = '<div class="result info">Test de connexion...<span class="loading"></span></div>';
+
+            try {
+                const { createClient } = window.supabase;
+                const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: TEST_EMAIL,
+                    password: TEST_PASSWORD
+                });
+
+                if (error) throw error;
+
+                resultDiv.innerHTML = `<div class="result success">
+                    ✅ Connexion réussie !
+
+                    <strong>User :</strong>
+                    ${JSON.stringify(data.user, null, 2)}
+                </div>`;
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result error">
+                    <strong>Erreur de connexion :</strong>
+                    ${err.message}
+                </div>`;
+            }
+        }
+    </script>
+
+    <!-- Charger Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Direct Register-User</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 25px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        .result {
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 Test Direct Register-User Function</h1>
+        <p class="subtitle">Appel direct à l'edge function pour voir l'erreur exacte</p>
+
+        <div class="test-section">
+            <h3>📋 Configuration du Test</h3>
+            <div class="code-block">
+Email: test1@lengo360.com
+Mot de passe: Test@123456789
+Téléphone: +224621234567
+            </div>
+        </div>
+
+        <div class="test-section">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div>Appel direct à la fonction register-user</div>
+            </div>
+            <button onclick="callRegisterUser()">▶️ Appeler register-user</button>
+            <div id="register-result"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="step">
+                <div class="step-number">2</div>
+                <div>Vérification de l'email dans la base</div>
+            </div>
+            <button onclick="checkEmailInDatabase()">🔍 Vérifier l'email</button>
+            <div id="check-result"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="step">
+                <div class="step-number">3</div>
+                <div>Test de connexion (si le compte existe)</div>
+            </div>
+            <button onclick="testLogin()">🔐 Test connexion</button>
+            <div id="login-result"></div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://wcvfakmusvdumgerdtcl.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndjdmZha211c3ZkdW1nZXJkdGNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzAwNDc1MDAsImV4cCI6MjA0NTYyMzUwMH0.3N1pnm2FUE0NdLf7k43a_1gWNlLqcn6rJD5BDnYDcqk';
+
+        async function callRegisterUser() {
+            const resultDiv = document.getElementById('register-result');
+            resultDiv.innerHTML = '<div class="result info">⏳ Appel à register-user en cours...<span class="loading"></span></div>';
+
+            try {
+                console.log('=== APPEL REGISTER-USER ===');
+                console.log('URL:', `${SUPABASE_URL}/functions/v1/register-user`);
+                console.log('Body:', {
+                    email: 'test1@lengo360.com',
+                    password: 'Test@123456789',
+                    phone: '+224621234567'
+                });
+
+                const response = await fetch(`${SUPABASE_URL}/functions/v1/register-user`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify({
+                        email: 'test1@lengo360.com',
+                        password: 'Test@123456789',
+                        phone: '+224621234567'
+                    })
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+
+                const result = await response.json();
+                console.log('Response body:', result);
+
+                if (!response.ok) {
+                    resultDiv.innerHTML = `<div class="result error">
+<strong>❌ ERREUR ${response.status}</strong>
+
+<strong>Message d'erreur :</strong>
+${result.error || 'Erreur inconnue'}
+
+<strong>Détails complets :</strong>
+${JSON.stringify(result, null, 2)}
+
+<strong>Status HTTP :</strong> ${response.status} ${response.statusText}
+
+<strong>⚠️ C'est cette erreur qui bloque l'inscription !</strong>
+                    </div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result success">
+<strong>✅ SUCCÈS !</strong>
+
+User ID: ${result.user.id}
+Email: ${result.user.email}
+
+<strong>Réponse complète :</strong>
+${JSON.stringify(result, null, 2)}
+                    </div>`;
+                }
+            } catch (err) {
+                console.error('Erreur catch:', err);
+                resultDiv.innerHTML = `<div class="result error">
+<strong>❌ EXCEPTION</strong>
+
+${err.message}
+
+<strong>Stack :</strong>
+${err.stack}
+                </div>`;
+            }
+        }
+
+        async function checkEmailInDatabase() {
+            const resultDiv = document.getElementById('check-result');
+            resultDiv.innerHTML = '<div class="result info">⏳ Vérification...<span class="loading"></span></div>';
+
+            try {
+                const { createClient } = window.supabase;
+                const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                // Vérifier avec la fonction
+                const { data, error } = await supabase.rpc('check_and_cleanup_before_registration', {
+                    p_email: 'test1@lengo360.com'
+                });
+
+                console.log('Check result:', data);
+                console.log('Check error:', error);
+
+                if (error) {
+                    resultDiv.innerHTML = `<div class="result error">
+<strong>❌ Erreur RPC</strong>
+
+${error.message}
+                    </div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result ${data.success ? 'success' : 'error'}">
+<strong>${data.success ? '✅' : '❌'} Résultat de vérification</strong>
+
+Action: ${data.action}
+Message: ${data.message}
+Success: ${data.success}
+
+${data.success
+    ? '✅ L\'email est disponible pour inscription'
+    : '❌ L\'email existe déjà dans la base'}
+                    </div>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result error">
+<strong>❌ Exception</strong>
+
+${err.message}
+                </div>`;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.innerHTML = '<div class="result info">⏳ Test de connexion...<span class="loading"></span></div>';
+
+            try {
+                const { createClient } = window.supabase;
+                const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: 'test1@lengo360.com',
+                    password: 'Test@123456789'
+                });
+
+                if (error) {
+                    resultDiv.innerHTML = `<div class="result error">
+<strong>❌ Échec de connexion</strong>
+
+${error.message}
+
+Cela signifie que le compte n'existe pas encore ou que le mot de passe est incorrect.
+                    </div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result success">
+<strong>✅ Connexion réussie !</strong>
+
+User ID: ${data.user.id}
+Email: ${data.user.email}
+
+Le compte existe et fonctionne correctement !
+                    </div>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="result error">
+${err.message}
+                </div>`;
+            }
+        }
+
+        // Charger automatiquement au démarrage
+        window.addEventListener('load', () => {
+            console.log('🚀 Page chargée - Prêt pour les tests');
+            console.log('Cliquez sur "Appeler register-user" pour voir l\'erreur exacte');
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</body>
+</html>
